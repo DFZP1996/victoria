@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Mundo Mágico de Mi Sobrina</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuentes de Google -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;600&family=Quicksand:wght@400;600&family=Patrick+Hand&family=Chewy&display=swap" rel="stylesheet">
+    
+    <!-- Iconos Lucide -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #FFF5F7;
+            background-image: radial-gradient(#FFDFD3 15%, transparent 16%), radial-gradient(#E0F7FA 15%, transparent 16%);
+            background-size: 60px 60px;
+            background-position: 0 0, 30px 30px;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, .font-hand {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .font-chewy {
+            font-family: 'Chewy', cursive;
+        }
+        
+        .font-marker {
+            font-family: 'Patrick Hand', cursive;
+        }
+
+        /* Animaciones flotantes */
+        @keyframes float { 0% { transform: translateY(0px) rotate(0deg); } 50% { transform: translateY(-15px) rotate(2deg); } 100% { transform: translateY(0px) rotate(0deg); } }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        .float-anim-rev { animation: float 7s ease-in-out infinite reverse; }
+
+        /* Estilo Polaroid Mejorado (Masonry Friendly) */
+        .polaroid {
+            background: white;
+            padding: 12px 12px 40px 12px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.15);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            height: fit-content;
+            break-inside: avoid;
+            margin-bottom: 2rem;
+            display: inline-block;
+            width: 100%;
+        }
+        .polaroid:before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 100px;
+            background: rgba(255,255,255,0.4);
+            z-index: 10;
+            display: none;
+        }
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+            z-index: 50;
+            box-shadow: 0 20px 30px rgba(0,0,0,0.2);
+        }
+        
+        .polaroid img, .carousel-item img {
+            cursor: zoom-in;
+            transition: filter 0.3s;
+            height: auto !important;
+            object-fit: contain !important;
+        }
+        .polaroid img:hover, .carousel-item img:hover {
+            filter: brightness(1.1);
+        }
+
+        .polaroid:nth-child(3n+1) { transform: rotate(-2deg); }
+        .polaroid:nth-child(3n+2) { transform: rotate(1deg); }
+        .polaroid:nth-child(3n+3) { transform: rotate(-1deg); }
+
+        /* Carrusel / Slider */
+        .carousel-container {
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 40px;
+            align-items: flex-start;
+        }
+        .carousel-container::-webkit-scrollbar {
+            height: 12px;
+        }
+        .carousel-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        .carousel-container::-webkit-scrollbar-thumb {
+            background: #FF8BA7;
+            border-radius: 10px;
+        }
+        .carousel-item {
+            scroll-snap-align: center;
+            flex: 0 0 auto;
+            width: 280px;
+            margin-right: 20px;
+            transition: transform 0.3s;
+        }
+        .carousel-item:hover {
+            transform: translateY(-10px);
+        }
+
+        /* Marcos de Video */
+        .tv-frame {
+            background: #FF8BA7;
+            padding: 20px;
+            border-radius: 30px;
+            position: relative;
+            box-shadow: 0 10px 0 #D66E86;
+            height: fit-content; 
+        }
+        .tv-antenna {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            width: 80px;
+            height: 50px;
+            border-left: 4px solid #555;
+            border-right: 4px solid #555;
+            transform: translateX(-50%) perspective(20px) rotateX(10deg);
+        }
+
+        .tablet-frame {
+            background: #333;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            border: 4px solid #555;
+            height: fit-content;
+        }
+
+        /* Colores */
+        .text-fun-pink { color: #FF8BA7; }
+        .text-fun-blue { color: #59C3C3; }
+        .bg-fun-yellow { background-color: #FFD93D; }
+
+        /* Lightbox */
+        #lightbox {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        #lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        #lightbox-content {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        #lightbox.active #lightbox-content {
+            transform: scale(1);
+        }
+
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 110;
+        }
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.9);
+            color: #FF8BA7;
+            transform: translateY(-50%) scale(1.1);
+        }
+        .prev-btn { left: 20px; }
+        .next-btn { right: 20px; }
+        .hidden { display: none !important; }
+        
+        /* Efecto de borde de texto para el título */
+        .text-stroke {
+            -webkit-text-stroke: 2px white;
+            paint-order: stroke fill;
+        }
+        
+        /* Polaroids grandes en header */
+        .header-polaroid {
+            transform: rotate(3deg);
+            transition: transform 0.3s;
+        }
+        .header-polaroid:hover {
+            transform: rotate(0deg) scale(1.02);
+        }
+    </style>
+</head>
+<body class="text-gray-700">
+
+    <!-- Decoraciones Flotantes -->
+    <div class="fixed top-10 left-10 w-24 text-yellow-400 float-anim -z-10">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,2L14.5,9H22L16,13.5L18.5,21L12,16.5L5.5,21L8,13.5L2,9H9.5L12,2Z"/></svg>
+    </div>
+    <div class="fixed bottom-20 right-10 w-32 text-pink-300 float-anim-rev -z-10 opacity-60">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,21.35L10.55,20.03C5.4,15.36 2,12.27 2,8.5C2,5.41 4.42,3 7.5,3C9.24,3 10.91,3.81 12,5.08C13.09,3.81 14.76,3 16.5,3C19.58,3 22,5.41 22,8.5C22,12.27 18.6,15.36 13.45,20.03L12,21.35Z"/></svg>
+    </div>
+
+    <!-- HEADER REDISEÑADO: FOTO AL LADO DEL TÍTULO -->
+    <header class="relative min-h-[90vh] flex flex-col items-center justify-center p-6 border-b-8 border-dashed border-pink-200">
+        
+        <div class="container mx-auto flex flex-col md:flex-row items-center justify-center gap-12 z-10">
+            
+            <!-- CAJA DEL TÍTULO -->
+            <div class="max-w-2xl text-center md:text-left">
+                <div class="bg-white/80 backdrop-blur-md p-8 md:p-10 rounded-[3rem] shadow-[0_10px_30px_rgba(0,0,0,0.1)] border-4 border-white inline-block">
+                    
+                    <div class="inline-block p-3 bg-yellow-300 rounded-full mb-4 shadow-lg animate-bounce">
+                        <i data-lucide="crown" class="w-10 h-10 text-white fill-current"></i>
+                    </div>
+                    
+                    <h1 class="text-6xl md:text-7xl font-chewy text-gray-700 leading-tight drop-shadow-sm">
+                        Yo <span class="text-fun-pink text-7xl md:text-8xl block my-2 filter drop-shadow-lg font-chewy text-stroke">Victoria</span>
+                    </h1>
+                    
+                    <!-- Fondo rosado fuerte para mejor contraste -->
+                    <div class="mt-4 bg-[#FF4081] text-white py-3 px-6 rounded-full inline-block transform -rotate-2 shadow-lg hover:rotate-0 transition">
+                        <h2 class="text-2xl md:text-3xl font-marker">
+                            soy el personaje de la semana 🌟
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FOTO POLAROID GRANDE -->
+            <div class="w-full max-w-sm md:max-w-md header-polaroid">
+                <div class="bg-white p-4 pb-16 shadow-2xl rotate-2 relative">
+                    <!-- Cinta adhesiva decorativa -->
+                    <div class="absolute -top-6 left-1/2 -translate-x-1/2 w-32 h-10 bg-yellow-200/50 rotate-[-2deg] z-20"></div>
+                    
+                    <img src="WhatsApp Image 2026-02-05 at 2.31.05 PM.jpeg" class="w-full h-auto object-cover border border-gray-100" alt="Victoria protagonista">
+                    
+                    <div class="absolute bottom-4 left-0 w-full text-center">
+                        <p class="font-marker text-2xl text-gray-500">¡Hola a todos! 👋</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        
+        <!-- Ola decorativa -->
+        <div class="absolute bottom-0 left-0 w-full z-0 opacity-50">
+            <svg viewBox="0 0 1440 320" class="w-full h-auto text-white fill-current block">
+                <path fill-opacity="1" d="M0,224L48,213.3C96,203,192,181,288,181.3C384,181,480,203,576,224C672,245,768,267,864,261.3C960,256,1056,224,1152,197.3C1248,171,1344,149,1392,138.7L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path>
+            </svg>
+        </div>
+    </header>
+
+    <!-- 13 POLAROIDS GRID (MASONRY) -->
+    <section id="album" class="py-20 container mx-auto px-4">
+        <div class="text-center mb-16 relative">
+            <h2 class="text-5xl font-bold text-purple-500 inline-block bg-white px-8 py-2 rounded-xl shadow-md transform -rotate-1 font-chewy">
+                📸 Mis Momentos Favoritos
+            </h2>
+        </div>
+
+        <div class="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-8 px-4 md:px-12 space-y-8">
+            
+            <!-- SLOT 1 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.26.49 PM (1).jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Mis primeras carcajadas</p>
+            </div>
+
+            <!-- SLOT 2 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.26.50 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">En mi primer cumpleaños</p>
+            </div>
+
+            <!-- SLOT 3 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.00 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Mi primera Navidad</p>
+            </div>
+
+            <!-- SLOT 4 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.02 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Mi primera vez en la playa</p>
+            </div>
+
+            <!-- SLOT 5 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.03 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Dando mis primeros pasos</p>
+            </div>
+
+            <!-- SLOT 6 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.05 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">En mi cumpleaños número 2</p>
+            </div>
+
+            <!-- SLOT 7 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.08 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Paseo en caballo</p>
+            </div>
+
+            <!-- SLOT 8 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.14 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">De paseo</p>
+            </div>
+
+            <!-- SLOT 9 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.14 PM (1).jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Conociendo a Mickey Mouse</p>
+            </div>
+
+            <!-- SLOT 10 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.15 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Cumpliendo 3 años</p>
+            </div>
+
+            <!-- SLOT 11 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.15 PM (1).jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Mi familia</p>
+            </div>
+
+            <!-- SLOT 12 -->
+            <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.16 PM.jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Conociendo al pato donald</p>
+            </div>
+
+             <!-- SLOT 13 -->
+             <div class="polaroid">
+                <img src="WhatsApp Image 2026-02-05 at 1.27.20 PM (1).jpeg" class="w-full h-auto object-cover bg-gray-100 border border-gray-200" onclick="openLightbox('image', this.src)">
+                <p class="text-center font-marker text-xl mt-3 text-gray-600" contenteditable="true">Con mi bicicleta</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- CARRUSEL DE 18 FOTOS -->
+    <section class="py-16 bg-white border-t-8 border-b-8 border-fun-blue border-dashed">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl text-center text-fun-blue mb-8 font-bold flex items-center justify-center gap-3 font-chewy">
+                <i data-lucide="sparkles"></i> Galería Mágica <i data-lucide="sparkles"></i>
+            </h2>
+            
+            <p class="text-center text-gray-400 mb-6 text-sm">← Desliza hacia los lados para ver más →</p>
+
+            <div class="carousel-container flex pb-8 px-4">
+                
+                <!-- CARRUSEL 1 -->
+                <div class="carousel-item bg-pink-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.26.49 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+
+                <!-- CARRUSEL 2 -->
+                <div class="carousel-item bg-blue-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.20 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+
+                <!-- CARRUSEL 3 -->
+                <div class="carousel-item bg-yellow-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.21 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                
+                <!-- CARRUSEL 4 -->
+                <div class="carousel-item bg-purple-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.22 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 5 -->
+                <div class="carousel-item bg-green-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.23 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 6 -->
+                <div class="carousel-item bg-orange-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.23 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 7 -->
+                <div class="carousel-item bg-red-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.24 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 8 -->
+                <div class="carousel-item bg-indigo-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.24 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 9 -->
+                <div class="carousel-item bg-teal-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.25 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 10 -->
+                <div class="carousel-item bg-lime-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.26 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 11 -->
+                <div class="carousel-item bg-cyan-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.26 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 12 -->
+                <div class="carousel-item bg-amber-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.27 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 13 -->
+                <div class="carousel-item bg-gray-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.27 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 14 -->
+                <div class="carousel-item bg-pink-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.28 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 15 -->
+                <div class="carousel-item bg-blue-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.28 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 16 -->
+                <div class="carousel-item bg-purple-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.29 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 17 -->
+                <div class="carousel-item bg-green-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.32 PM (1).jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+                <!-- CARRUSEL 18 -->
+                <div class="carousel-item bg-yellow-50 p-3 rounded-2xl shadow-md">
+                    <img src="WhatsApp Image 2026-02-05 at 1.27.32 PM.jpeg" class="w-full h-56 object-cover rounded-xl" onclick="openLightbox('image', this.src)">
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ZONA DE CINE (VIDEOS) -->
+    <section id="cine" class="py-20 bg-fun-yellow/10">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-5xl font-bold text-fun-pink mb-12 drop-shadow-sm font-chewy">
+                🎬 Cine en Casa 🎬
+            </h2>
+
+            <div class="flex flex-col md:flex-row gap-12 justify-center items-center">
+                
+                <!-- VIDEO 1: ESTILO TELEVISOR -->
+                <div class="w-full max-w-lg relative group">
+                    <!-- Botón de Zoom -->
+                    <button onclick="openLightbox('video', 'WhatsApp Video 2026-02-05 at 1.27.30 PM.mp4')" class="absolute -top-6 -right-6 z-20 bg-fun-blue text-white p-3 rounded-full shadow-lg hover:scale-110 transition flex items-center gap-2 border-4 border-white">
+                        <i data-lucide="maximize-2" class="w-6 h-6"></i> Ver en Grande
+                    </button>
+                    
+                    <div class="tv-frame">
+                        <div class="tv-antenna"></div>
+                        <div class="rounded-2xl overflow-hidden border-4 border-white relative bg-transparent">
+                            <!-- CAMBIAR VIDEO 1 -->
+                            <iframe class="w-full min-h-[300px]" style="height: 400px;" src="WhatsApp Video 2026-02-05 at 1.27.30 PM.mp4" frameborder="0" allowfullscreen></iframe>
+                        </div>
+                        <div class="flex justify-between items-center mt-3 px-4">
+                            <div class="flex gap-2">
+                                <div class="w-4 h-4 bg-gray-800 rounded-full"></div>
+                                <div class="w-4 h-4 bg-gray-800 rounded-full"></div>
+                            </div>
+                            <div class="h-1 w-20 bg-gray-800 rounded-full"></div>
+                        </div>
+                    </div>
+                    <h3 class="text-2xl mt-6 font-bold text-fun-pink font-marker">Aprendiendo a patinar vol. 1 🌟</h3>
+                </div>
+
+                <!-- VIDEO 2: ESTILO TABLET -->
+                <div class="w-full max-w-lg relative group">
+                    <!-- Botón de Zoom -->
+                    <button onclick="openLightbox('video', 'WhatsApp Video 2026-02-05 at 1.27.29 PM.mp4')" class="absolute -top-4 -right-4 z-20 bg-fun-pink text-white p-3 rounded-full shadow-lg hover:scale-110 transition flex items-center gap-2 border-4 border-white">
+                        <i data-lucide="maximize-2" class="w-6 h-6"></i> Ver en Grande
+                    </button>
+
+                    <div class="tablet-frame">
+                        <div class="w-8 h-8 mx-auto mb-2 bg-gray-600 rounded-full opacity-50"></div>
+                        <div class="rounded-lg overflow-hidden relative bg-transparent">
+                            <!-- CAMBIAR VIDEO 2 -->
+                            <video controls class="w-full h-auto max-h-[500px] object-contain">
+                                <source src="WhatsApp Video 2026-02-05 at 1.27.29 PM.mp4" type="video/mp4">
+                                Tu navegador no soporta el video.
+                            </video>
+                        </div>
+                        <div class="w-12 h-12 mx-auto mt-2 border-2 border-gray-600 rounded-full"></div>
+                    </div>
+                    <h3 class="text-2xl mt-6 font-bold text-fun-blue font-marker">Aprendiendo a patinar vol. 2 🎥</h3>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox" class="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4 backdrop-blur-sm" onclick="closeLightbox(event)">
+        <!-- Botón cerrar -->
+        <div class="absolute top-5 right-5 text-white cursor-pointer hover:text-fun-pink transition z-50">
+            <i data-lucide="x" class="w-12 h-12"></i>
+        </div>
+        
+        <!-- Botones de Navegación (Flechas) -->
+        <button id="prevBtn" class="nav-btn prev-btn hidden" onclick="navigateLightbox(-1, event)">
+            <i data-lucide="chevron-left" class="w-8 h-8"></i>
+        </button>
+        <button id="nextBtn" class="nav-btn next-btn hidden" onclick="navigateLightbox(1, event)">
+            <i data-lucide="chevron-right" class="w-8 h-8"></i>
+        </button>
+        
+        <div id="lightbox-content" class="relative max-w-5xl w-full max-h-[85vh] flex items-center justify-center">
+            <!-- El contenido se inyectará aquí con JS -->
+        </div>
+    </div>
+
+    <footer class="bg-pastel-pink text-white py-12 text-center relative overflow-hidden">
+        <div class="relative z-10">
+            <p class="text-3xl font-marker mb-4">¡Gracias por venir a mi fiesta virtual!</p>
+            <i data-lucide="heart" class="w-10 h-10 inline animate-bounce"></i>
+        </div>
+        <!-- Decoración footer -->
+        <div class="absolute bottom-0 left-0 w-full h-1/2 bg-white/20 skew-y-3 transform origin-bottom-left"></div>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Variables para la navegación
+        let allImages = [];
+        let currentImageIndex = -1;
+
+        // Cargar todas las imágenes de la galería al inicio
+        window.addEventListener('load', () => {
+            // Selecciona imágenes de polaroids y del carrusel
+            const images = document.querySelectorAll('.polaroid img, .carousel-item img');
+            allImages = Array.from(images).map(img => img.src);
+        });
+
+        function openLightbox(type, content) {
+            const lightbox = document.getElementById('lightbox');
+            const container = document.getElementById('lightbox-content');
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            lightbox.classList.add('active');
+            container.innerHTML = ''; // Limpiar anterior
+
+            if (type === 'image') {
+                // Configurar imagen
+                const img = document.createElement('img');
+                img.src = content;
+                img.className = "max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white transition-opacity duration-300";
+                container.appendChild(img);
+
+                // Configurar Navegación
+                currentImageIndex = allImages.indexOf(content);
+                
+                if (currentImageIndex !== -1) {
+                    prevBtn.classList.remove('hidden');
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    prevBtn.classList.add('hidden');
+                    nextBtn.classList.add('hidden');
+                }
+
+            } else if (type === 'video') {
+                // Ocultar flechas para video
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+
+                // Si es un archivo local .mp4 usamos etiqueta video nativa
+                if (content.endsWith('.mp4')) {
+                    const video = document.createElement('video');
+                    video.src = content;
+                    video.controls = true;
+                    video.autoplay = true;
+                    video.className = "max-w-full max-h-[80vh] rounded-lg shadow-2xl border-4 border-white";
+                    container.appendChild(video);
+                } else {
+                    // Si es YouTube u otro iframe
+                    const iframe = document.createElement('iframe');
+                    iframe.src = content;
+                    iframe.className = "w-full aspect-video rounded-lg shadow-2xl border-4 border-white";
+                    iframe.allow = "autoplay; encrypted-media";
+                    iframe.allowFullscreen = true;
+                    container.appendChild(iframe);
+                }
+
+            } else if (type === 'text') {
+                // Ocultar flechas para texto
+                prevBtn.classList.add('hidden');
+                nextBtn.classList.add('hidden');
+
+                container.innerHTML = `<div class="bg-white p-10 rounded-3xl text-center text-2xl font-marker text-fun-pink">${content}</div>`;
+            }
+        }
+
+        function navigateLightbox(step, event) {
+            // Detener propagación para no cerrar el lightbox al hacer clic en flechas
+            if (event) event.stopPropagation();
+
+            if (currentImageIndex === -1) return;
+
+            // Calcular nuevo índice
+            currentImageIndex += step;
+            
+            // Loop infinito (si llega al final, vuelve al inicio)
+            if (currentImageIndex >= allImages.length) currentImageIndex = 0;
+            if (currentImageIndex < 0) currentImageIndex = allImages.length - 1;
+
+            // Cambiar imagen
+            const newSrc = allImages[currentImageIndex];
+            const container = document.getElementById('lightbox-content');
+            const img = container.querySelector('img');
+            
+            if (img) {
+                // Pequeño efecto visual al cambiar
+                img.style.opacity = '0.5';
+                setTimeout(() => {
+                    img.src = newSrc;
+                    img.style.opacity = '1';
+                }, 150);
+            }
+        }
+
+        function closeLightbox(e) {
+            // Cierra solo si haces clic en el fondo oscuro o en la X, no en la imagen/contenido
+            if (e.target.id === 'lightbox' || e.target.closest('.absolute')) {
+                const lightbox = document.getElementById('lightbox');
+                const container = document.getElementById('lightbox-content');
+                lightbox.classList.remove('active');
+                setTimeout(() => {
+                    container.innerHTML = ''; // Limpiar para detener videos
+                }, 300);
+            }
+        }
+    </script>
+</body>
+</html>
